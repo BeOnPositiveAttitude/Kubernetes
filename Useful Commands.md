@@ -42,3 +42,9 @@ $ kubectl patch configmap/test --type merge -p '{"data":{"foo":"bar"}}'
 ```shell
 $ kubectl get po -A --field-selector spec.nodeName=node01
 ```
+
+Поменять значение переменной в deployment:
+
+```bash
+$ kubectl set env deployment my-super-app KEY1=VALUE1
+```
