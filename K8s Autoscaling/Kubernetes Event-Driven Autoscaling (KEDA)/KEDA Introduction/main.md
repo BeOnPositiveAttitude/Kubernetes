@@ -18,82 +18,84 @@ HPA automatically adjusts the number of pod replicas in a workload based on metr
 
 <img src="image-1.png" width="700" height="400"><br>
 
-Advantages:
+Advantages (преимущества):
 
-* Native Kubernetes feature and simple to enable for CPU/memory scaling.
-* Smooth replica adjustments with minimal disruption.
-* Extendable to custom or external metrics via adapters.
+- Native (родная, встроенная) Kubernetes feature and simple to enable for (легко включить для) CPU/memory scaling.
+- Smooth (плавная) replica adjustments with minimal disruption (нарушение).
+- Extendable to custom or external metrics via adapters.
 
 Limitations:
 
-* Built-in triggers are limited - event-driven triggers (queue depth, webhook events) need additional adapters or custom metrics pipelines.
-* Uses periodic polling (controller sync intervals), so it reacts on a timer rather than directly to events.
-* Requires predefined thresholds and at least one running pod; HPA cannot scale workloads to zero.
+- Built-in triggers are limited - event-driven triggers (queue depth, webhook events) need additional adapters or custom metrics pipelines.
+- Uses periodic polling (опрос) (controller sync intervals), so it reacts on a timer rather than directly to events.
+- Requires predefined thresholds and at least one running pod; HPA cannot scale workloads to zero.
 
-HPA cannot scale a workload down to zero replicas. If you need scale-to-zero behavior for cost savings during idle periods, you'll need an event-driven scaler like KEDA.
+**HPA cannot scale a workload down to zero replicas**. If you need scale-to-zero behavior for cost savings during idle periods, you'll need an event-driven scaler like KEDA.
 
-## Vertical Pod Autoscaler (VPA)
+### Vertical Pod Autoscaler (VPA)
 
 VPA adjusts CPU and memory requests/limits for existing pods; it does not change replica counts.
 
-![A presentation slide titled "Vertical Pod Autoscaling (VPA)" with a rounded callout explaining that VPA automatically adjusts CPU and memory for containers to optimize resources within existing pods, unlike HPA which scales pod numbers.](https://mintcdn.com/kodekloud-c4ac6d9a/Xy-QQj1elzzjSGkz/images/Kubernetes-Autoscaling/Kubernetes-Event-Driven-Autoscaling-KEDA/KEDA-Introduction/vertical-pod-autoscaling-vpa-slide.jpg?fit=max\&auto=format\&n=Xy-QQj1elzzjSGkz\&q=85\&s=b86ae1cc750344bf36304e0e4a20cb3f)
+<img src="image-2.png" width="700" height="400"><br>
 
 Advantages:
 
-* Automatically right-sizes container CPU/memory requests and limits based on actual usage.
-* Reduces the need for manual resource estimation and tuning.
-* Ideal for workloads where changing pod resources is preferable to horizontal scaling.
+- Automatically right-sizes container CPU/memory requests and limits based on actual usage.
+- Reduces the need for manual resource estimation and tuning.
+- Ideal for workloads where changing pod resources is preferable to horizontal scaling.
 
 Limitations:
 
-* Resource adjustments often require pod restarts, which can cause brief downtime - risky for stateful or latency-sensitive services.
-* VPA does not provide horizontal scaling; combining VPA and HPA needs careful coordination to avoid controller conflicts.
-* May react slower to sudden spikes because of restart/re-provision cycles.
+- Resource adjustments often require pod restarts, which can cause brief downtime - risky (рискованно) for stateful or latency-sensitive services.
+- VPA does not provide horizontal scaling; combining VPA and HPA needs careful coordination to avoid controller conflicts.
+- May react slower to sudden spikes because of restart/re-provision cycles.
 
 VPA adjustments typically restart pods. For latency-sensitive or stateful workloads, plan carefully or avoid automatic restarts without testing.
 
-## Cluster Proportional Autoscaler (CPA)
+### Cluster Proportional Autoscaler (CPA)
 
 CPA scales system components (e.g., CoreDNS, kube-proxy) proportionally to cluster size (nodes or cores), not based on application workload.
 
-![A presentation slide titled "Cluster Proportional Autoscaling (CPA)". A centered note explains that CPA scales system components (e.g., DNS or network proxies) proportionally to cluster size, unlike HPA or VPA which scale based on pod resource usage.](https://mintcdn.com/kodekloud-c4ac6d9a/Xy-QQj1elzzjSGkz/images/Kubernetes-Autoscaling/Kubernetes-Event-Driven-Autoscaling-KEDA/KEDA-Introduction/cluster-proportional-autoscaling-cpa.jpg?fit=max\&auto=format\&n=Xy-QQj1elzzjSGkz\&q=85\&s=176609cbc73cd8e1ba81017b816835df)
+<img src="image-3.png" width="700" height="400"><br>
 
 Notes:
 
-* Keeps cluster-level infrastructure components aligned with cluster growth or shrink.
-* Useful alongside DaemonSets when you need different proportional ratios for system pods.
-* Not driven by application workload, so it doesn't help scale application replicas in response to user traffic.
+- Keeps cluster-level infrastructure components aligned with cluster growth or shrink (сокращение, сжатие).
+- Useful alongside (в сочетании с) DaemonSets when you need different proportional ratios (соотношения) for system pods.
+- Not driven by application workload, so it doesn't help scale application replicas in response to user traffic.
 
 Limitations:
 
-* Infrastructure-focused and does not react to per-application demand.
-* Less precise for workload tuning compared with HPA or KEDA.
+- Infrastructure-focused and does not react to per-application demand.
+- Less precise for workload tuning compared with HPA or KEDA.
 
-## Quick comparison
+### Quick comparison
 
 | Autoscaler | Primary Use Case | Reactivity | Scale-to-zero | Notes |
-| - | - | -: | :-: | - |
+| ---------- | ---------------- | ---------- | ------------- | ----- |
 | HPA | Adjust replicas based on CPU/memory/custom metrics | High (polling interval) | No | Native; needs adapters for event-based metrics |
 | VPA | Adjust pod CPU/memory requests/limits | Medium (changes require restarts) | N/A | Good for right-sizing, not horizontal scaling |
 | CPA | Scale system components with cluster size | Low | No | Infrastructure-focused |
 | KEDA | Event-driven scaling (queues, HTTP counters, cloud metrics) | Very high (reacts to events/metrics) | Yes | Integrates with HPA via metrics adapter; supports scaling to zero |
 
-## Why KEDA?
+- reactivity - реактивность (способность системы отвечать изменениями на внешние или внутренние воздействия)
 
-Imagine an HTTP public API that sees sudden bursts of traffic followed by long idle periods. Requirements might include:
+### Why KEDA?
 
-* Rapid scale-up based on request volume or a request counter metric.
-* Scale-down-to-zero when idle to save cost.
-* Minimal complexity without custom adapters or heavy configuration.
+Imagine an HTTP public API that sees (который видит, для которого характерны) sudden bursts of traffic followed by (с последующими) long idle periods (периодами простоя). Requirements might include:
 
-![A slide titled "Scaling HTTP Workload" showing a central API gear icon with spokes. Three callouts note sudden bursts of traffic, scaling down to zero during idle periods to save costs, and scaling up based on incoming HTTP requests.](https://mintcdn.com/kodekloud-c4ac6d9a/Xy-QQj1elzzjSGkz/images/Kubernetes-Autoscaling/Kubernetes-Event-Driven-Autoscaling-KEDA/KEDA-Introduction/http-api-scaling-burst-scale-zero.jpg?fit=max\&auto=format\&n=Xy-QQj1elzzjSGkz\&q=85\&s=9d023806157e5cf0fa34858dc5000b51)
+- Rapid scale-up based on request volume or a request counter metric.
+- Scale-down-to-zero when idle to save cost.
+- Minimal complexity without custom adapters or heavy configuration.
 
-HPA may not be ideal here (cannot scale to zero and may lag on CPU-based signals). VPA changes pod sizing and can cause restarts. CPA does not observe HTTP load. KEDA fills this gap with event-driven autoscaling that integrates with Kubernetes and supports many external scalers:
+<img src="image-4.png" width="700" height="400"><br>
 
-* Scales workloads based on event sources or external metrics: message queues, HTTP counters, [Prometheus](https://prometheus.io/) metrics, cloud provider metrics, and more.
-* Ships many built-in scalers (Kafka, Azure Service Bus, AWS SQS, Prometheus, HTTP, and others).
-* Reacts quickly to metric changes and supports scaling down to zero when demand is zero.
-* Uses Kubernetes CRDs like ScaledObject and ScaledJob to define scaling behavior with minimal extra infrastructure.
+HPA may not be ideal here (cannot scale to zero and may lag on CPU-based signals). VPA changes pod sizing and can cause restarts. CPA does not observe HTTP load. KEDA fills this gap with event-driven autoscaling that integrates with Kubernetes and supports many external scalers: (туть)
+
+- Scales workloads based on event sources or external metrics: message queues, HTTP counters, [Prometheus](https://prometheus.io/) metrics, cloud provider metrics, and more.
+- Ships many built-in scalers (Kafka, Azure Service Bus, AWS SQS, Prometheus, HTTP, and others).
+- Reacts quickly to metric changes and supports scaling down to zero when demand is zero.
+- Uses Kubernetes CRDs like ScaledObject and ScaledJob to define scaling behavior with minimal extra infrastructure.
 
 KEDA enables event-driven autoscaling, including scaling to zero, for any metric or event source that a supported scaler can access or that you can expose.
 
