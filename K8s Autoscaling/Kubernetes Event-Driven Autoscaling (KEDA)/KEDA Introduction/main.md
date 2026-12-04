@@ -90,90 +90,80 @@ Imagine an HTTP public API that sees (который видит, для кото
 
 <img src="image-4.png" width="700" height="400"><br>
 
-HPA may not be ideal here (cannot scale to zero and may lag on CPU-based signals). VPA changes pod sizing and can cause restarts. CPA does not observe HTTP load. KEDA fills this gap with event-driven autoscaling that integrates with Kubernetes and supports many external scalers: (туть)
+HPA may not be ideal here (cannot scale to zero and may lag on CPU-based signals). VPA changes pod sizing and can cause restarts. CPA does not observe HTTP load. KEDA fills this gap with event-driven autoscaling that integrates with Kubernetes and supports many external scalers:
 
 - Scales workloads based on event sources or external metrics: message queues, HTTP counters, [Prometheus](https://prometheus.io/) metrics, cloud provider metrics, and more.
-- Ships many built-in scalers (Kafka, Azure Service Bus, AWS SQS, Prometheus, HTTP, and others).
-- Reacts quickly to metric changes and supports scaling down to zero when demand is zero.
+- Ships (включает) many built-in scalers (Kafka, Azure Service Bus, AWS SQS, Prometheus, HTTP, and others).
+- Reacts quickly to metric changes and supports scaling down to zero when demand (спрос, потребность) is zero.
 - Uses Kubernetes CRDs like ScaledObject and ScaledJob to define scaling behavior with minimal extra infrastructure.
 
-KEDA enables event-driven autoscaling, including scaling to zero, for any metric or event source that a supported scaler can access or that you can expose.
+KEDA enables (обеспечивает) event-driven (событийное) autoscaling, including scaling to zero, for any metric or event source that a supported scaler can access or that you can expose.
 
-## KEDA architecture and components
+### KEDA architecture and components
 
-KEDA is composed of several cooperating components that enable event-driven autoscaling in Kubernetes:
+KEDA is composed (состоит) of several cooperating (взаимодействующих) components that enable event-driven autoscaling in Kubernetes:
 
-* KEDA Operator (control plane): Reconciles CRDs (ScaledObjects and ScaledJobs), watches event sources, and requests scaling actions from the Kubernetes API.
-* Metrics adapter / Metrics server: Exposes external metrics to Kubernetes' External Metrics API so the HPA or other controllers can consume them.
-* Admission Webhook: Validates and optionally mutates KEDA resources at admission time to ensure correct configurations.
-* TriggerAuthentication: A CRD to securely store credentials for external systems so secrets are not embedded in ScaledObjects.
-* Scaler: Component-specific implementations that fetch metrics or observe events from external sources and determine scale-up/scale-down decisions.
-* ScaledObject / ScaledJob: CRDs that link a Deployment or Job to a scaler and define scaling behavior (thresholds, min/max replicas, cooldowns).
+- **KEDA Operator (control plane)**: Reconciles (согласовывает) CRDs (ScaledObjects and ScaledJobs), watches event sources, and requests scaling actions from the Kubernetes API.
+- **Metrics adapter / Metrics server**: Exposes external metrics to Kubernetes' External Metrics API so the HPA or other controllers can consume them.
+- **Admission Webhook**: Validates and optionally mutates KEDA resources at admission time to ensure correct configurations.
+- **TriggerAuthentication**: A CRD to securely store credentials for external systems so secrets are not embedded in ScaledObjects.
+- **Scaler**: Component-specific implementations (реализации, специфичные для отдельных компонентов) that fetch (получают) metrics or observe events from external sources and determine (определяют, решают) scale-up/scale-down decisions.
+- **ScaledObject / ScaledJob**: CRDs that link a Deployment or Job to a scaler and define scaling behavior (thresholds, min/max replicas, cooldowns).
 
-![An infographic titled "KEDA Components" showing the KEDA logo in the center surrounded by six numbered bubbles. Each bubble names and briefly describes components like Keda Operator, Metrics Server, Admission Webhooks, Trigger Authentication, Scaler, and ScaledObject.](https://mintcdn.com/kodekloud-c4ac6d9a/Xy-QQj1elzzjSGkz/images/Kubernetes-Autoscaling/Kubernetes-Event-Driven-Autoscaling-KEDA/KEDA-Introduction/keda-components-operator-scaler-webhooks-scaledobject.jpg?fit=max\&auto=format\&n=Xy-QQj1elzzjSGkz\&q=85\&s=7f54485d3066c889206ac854487fd85b)
+<img src="image-5.png" width="700" height="400"><br>
 
 ### Component details
 
-Operator
+#### Operator
 
-* Acts as KEDA's control plane: watches ScaledObjects and ScaledJobs, reconciles their desired state, and requests scaling changes via the Kubernetes API.
+- Acts as KEDA's control plane: watches ScaledObjects and ScaledJobs, reconciles their desired state, and requests scaling changes via the Kubernetes API.
 
-Metrics adapter
+#### Metrics adapter
 
-* Aggregates external metrics and exposes them through the External Metrics API. This lets Kubernetes-native controllers (like HPA when configured) consume event-based metrics seamlessly. See Kubernetes HPA metrics support: [https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/#support-for-metrics-apis](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/#support-for-metrics-apis)
+- Aggregates external metrics and exposes them through the External Metrics API. This lets Kubernetes-native controllers (like HPA when configured) consume event-based metrics seamlessly (бесшовно). See Kubernetes HPA metrics support: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/#support-for-metrics-apis
 
-Admission Webhook
+#### Admission Webhook
 
-* Validates and mutates KEDA-related resources during admission to the API server. This prevents invalid or insecure configurations from being persisted.
+- Validates and mutates KEDA-related resources during admission (допуск) to the API server. This prevents invalid or insecure configurations from being persisted (от сохранения).
 
-TriggerAuthentication
+#### TriggerAuthentication
 
-* Stores credentials and secrets that scalers need to access external systems (for example, cloud queues or APIs) so you avoid embedding secrets directly in ScaledObject definitions.
+- Stores credentials and secrets that scalers need to access external systems (for example, cloud queues or APIs) so you avoid embedding secrets directly in ScaledObject definitions.
 
-![A presentation slide titled "KEDA – Trigger Authentication" featuring a green circular shield icon with a user and checkmark and a panel listing key responsibilities: "External authentication" and "Secure sensitive information." The slide shows a small © Copyright KodeKloud note at the bottom.](https://mintcdn.com/kodekloud-c4ac6d9a/Xy-QQj1elzzjSGkz/images/Kubernetes-Autoscaling/Kubernetes-Event-Driven-Autoscaling-KEDA/KEDA-Introduction/keda-trigger-auth-shield-user-check.jpg?fit=max\&auto=format\&n=Xy-QQj1elzzjSGkz\&q=85\&s=aef5435c6af665ba71154f19a4a7fbbf)
+<img src="image-6.png" width="700" height="400"><br>
 
-Scaler
+#### Scaler
 
-* Implements the platform-specific logic to fetch metrics or observe events (e.g., from Prometheus, cloud provider APIs, or messaging systems). A scaler interprets thresholds and signals when the operator should scale a target workload, and it supplies metrics to the metrics adapter.
+- Implements the platform-specific logic to fetch metrics or observe events (e.g., from Prometheus, cloud provider APIs, or messaging systems). A scaler interprets thresholds and signals when the operator should scale a target workload, and it supplies metrics to the metrics adapter.
 
-![A presentation slide titled "KEDA – Scaler" showing a green circular icon labeled "Scaler" beside a "Key Responsibilities" box that lists "Fetch external metrics." The slide has a clean white background with a © Copyright KodeKloud note at the bottom left.](https://mintcdn.com/kodekloud-c4ac6d9a/Xy-QQj1elzzjSGkz/images/Kubernetes-Autoscaling/Kubernetes-Event-Driven-Autoscaling-KEDA/KEDA-Introduction/keda-scaler-fetch-external-metrics.jpg?fit=max\&auto=format\&n=Xy-QQj1elzzjSGkz\&q=85\&s=d7587b81cd15e3016570f801ada6d88a)
+<img src="image-7.png" width="700" height="400"><br>
 
-ScaledObject (and ScaledJob)
+#### ScaledObject (and ScaledJob)
 
-* The ScaledObject CRD attaches to a Deployment (or other supported workload) and defines:
-  * Which scaler to use (the event source or metric source).
-  * Metric queries, thresholds, and behavior parameters.
-  * Scaling policy: min/max replicas, cooldown periods, polling intervals.
-* ScaledJob is the equivalent for Jobs: it triggers Kubernetes Jobs based on event messages or metrics.
+- The ScaledObject CRD attaches to a Deployment (or other supported workload) and defines:
+  - Which scaler to use (the event source or metric source).
+  - Metric queries, thresholds, and behavior parameters.
+  - Scaling policy: min/max replicas, cooldown periods, polling intervals.
+- ScaledJob is the equivalent for Jobs: it triggers Kubernetes Jobs based on event messages or metrics.
 
-## Putting it together
+### Putting it together
 
-KEDA's pieces work together to provide flexible, efficient event-driven scaling:
+KEDA's pieces (компоненты, куски) work together to provide flexible, efficient event-driven scaling:
 
-* ScaledObjects define the scaler, thresholds, and min/max bounds.
-* TriggerAuthentication keeps secrets out of ScaledObjects.
-* Scalers fetch metrics and interpret when to scale.
-* The Operator reconciles desired state and issues scaling requests.
-* The metrics adapter surfaces metrics to Kubernetes APIs.
-* The admission webhook validates configurations on create/update.
+- ScaledObjects define the scaler, thresholds, and min/max bounds.
+- TriggerAuthentication keeps secrets out of ScaledObjects.
+- Scalers fetch metrics and interpret when to scale.
+- The Operator reconciles desired state and issues scaling requests.
+- The metrics adapter surfaces (предоставляет) metrics to Kubernetes APIs.
+- The admission webhook validates configurations on create/update.
 
 This architecture makes KEDA an excellent choice when you need:
 
-* Fast reaction to event-driven workloads (message queues, HTTP counters, webhooks).
-* Fine-grained control over scaling thresholds and behavior.
-* The ability to scale to zero to save cost during idle periods.
-* Native Kubernetes integration while supporting many external sources and cloud providers.
+- Fast reaction to event-driven workloads (message queues, HTTP counters, webhooks).
+- Fine-grained control over scaling thresholds and behavior.
+- The ability to scale to zero to save cost during idle periods.
+- Native Kubernetes integration while supporting many external sources and cloud providers.
 
-## Additional resources
+### Additional resources
 
-* KEDA project: [https://keda.sh/](https://keda.sh/)
-* Kubernetes HPA documentation: [https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/)
-* Prometheus: [https://prometheus.io/](https://prometheus.io/)
-* Cluster Autoscaler (useful when autoscaling nodes): [https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler](https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler)
-
-Thanks for reading this lesson.
-
-> [card] [Watch Video](https://learn.kodekloud.com/user/courses/kubernetes-autoscaling/module/c218f836-7d7e-425b-a8b7-0148914eb040/lesson/1b14abfc-5f0a-41ce-8bb4-4b9908578d76)
-
-
-This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.
+- KEDA project: [https://keda.sh/](https://keda.sh/)
