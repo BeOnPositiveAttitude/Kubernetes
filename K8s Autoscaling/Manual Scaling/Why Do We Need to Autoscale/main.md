@@ -1,13 +1,13 @@
 Welcome. In this lesson we explain why autoscaling is essential (необходимый) for modern cloud-native (облачно-ориентированных) applications and how Kubernetes implements autoscaling across different layers. If your application has ever experienced (сталкивалось) sudden traffic spikes (e.g., flash sales, product launches, or unexpected load), autoscaling can help maintain performance while controlling costs.
 
-Key benefits of autoscaling:
+#### Key benefits of autoscaling:
 
-- Cost savings: pay only for the capacity you need by scaling down idle resources.
-- Improved availability: absorb (поглощать, впитывать, сглаживать) traffic spikes automatically to keep user experience consistent.
-- Efficient resource utilization: avoid over-provisioning (избыточное) and under-provisioning (недостаточное); maintain (поддерживайте) a "Goldilocks" (златовласка, золотая середина, оптимальный) resource level.
-- Elasticity (эластичность): automatically adjust resources up or down as demand changes.
-- Fault tolerance and recovery: redistribute (перераспределение) and re-provision (повторное развертывание) workloads to tolerate failures and speed (ускорения) recovery.
-- Simplified operations: reduce manual scaling and free teams to focus on higher-value work.
+- **Cost savings**: pay only for the capacity you need by scaling down idle resources.
+- **Improved availability**: absorb (поглощать, впитывать, сглаживать) traffic spikes automatically to keep user experience consistent.
+- **Efficient resource utilization**: avoid over-provisioning (избыточное) and under-provisioning (недостаточное); maintain (поддерживайте) a "Goldilocks" (златовласка, золотая середина, оптимальный) resource level.
+- **Elasticity (эластичность)**: automatically adjust resources up or down as demand changes.
+- **Fault tolerance and recovery**: redistribute (перераспределение) and re-provision (повторное развертывание) workloads to tolerate failures and speed (ускорения) recovery.
+- **Simplified operations**: reduce manual scaling and free teams to focus on higher-value work.
 
 <img src="image.png" width="700" height="400"><br>
 
@@ -45,9 +45,9 @@ Learn more:
 
 Pod scaling operates at the application level. The main approaches (подходы) are:
 
-- Horizontal Pod Autoscaler (HPA): scale the number of pod replicas based on metrics (CPU, memory, custom metrics).
-- Vertical Pod Autoscaler (VPA): adjust CPU/memory requests for containers; VPA may evict and restart pods depending on its mode to apply new resource values.
-- Event-driven scaling (KEDA): scale workloads in response to external events or queue lengths (e.g., Kafka, Azure Service Bus, RabbitMQ).
+- **Horizontal Pod Autoscaler (HPA)**: scale the number of pod replicas based on metrics (CPU, memory, custom metrics).
+- **Vertical Pod Autoscaler (VPA)**: adjust CPU/memory requests for containers; VPA may evict and restart pods depending on its mode to apply new resource values.
+- **Event-driven scaling (KEDA)**: scale workloads in response to external events or queue lengths (e.g., Kafka, Azure Service Bus, RabbitMQ).
 
 Stateful workloads (databases, clustered storage, etc.) need special care (особой заботы/внимания). Scaling them often involves additional steps (replication topology (топология репликации), data consistency (согласованность данных), and operational procedures). Test and plan before applying autoscaling to stateful services.
 
@@ -87,9 +87,8 @@ Below is a quick comparison to help decide which autoscaler to use:
 
 *Overhead* - потеря производительности, времени процессора или оперативной памяти на выполнение служебных задач (например, работа виртуальной машины, фреймворка или служебного кода вместо чистого алгоритма).
 
-Further reading and references:
+### Further reading and references:
 
-- Kubernetes Basics: [https://kubernetes.io/docs/concepts/overview/what-is-kubernetes/](https://kubernetes.io/docs/concepts/overview/what-is-kubernetes/)
 - Horizontal Pod Autoscaler: [https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/)
 - Vertical Pod Autoscaler: [https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler](https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler)
 - KEDA: [https://keda.sh/](https://keda.sh/)

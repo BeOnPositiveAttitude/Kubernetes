@@ -1,5 +1,3 @@
-Welcome.
-
 This lesson covers Kubernetes autoscaling - how to automatically adjust (регулировать) application and cluster capacity (вместимость, мощность, пропускная способность) so your workloads remain resilient (устойчивыми) and responsive as traffic changes. You'll learn when to scale, which autoscaler to use, and practical patterns to avoid common pitfalls (подводные камни).
 
 Imagine you run an online store and traffic spikes (резко подскочить) during a flash sale (распродажа). If capacity doesn't increase quickly enough (достаточно быстро), pages slow or become unavailable and users abandon (бросать) their carts (корзины). Autoscaling prevents that by increasing resources when demand (спрос) rises (повышается) and decreasing them when demand falls, keeping costs (расходы) under control while preserving (сохраняя) performance (производительность).
@@ -17,7 +15,7 @@ At a high level:
 
 <img src="image-1.png" width="700" height="400"><br>
 
-What we'll cover in this course
+### What we'll cover in this course
 
 - Definitions (определения) and scaling (масштабирования) goals (цели): when to scale horizontally vs vertically, and how to measure success.
 - Horizontal Pod Autoscaler (HPA): scale replicas using CPU, memory, custom, or external metrics.
@@ -29,7 +27,7 @@ What we'll cover in this course
 
 <img src="image-2.png" width="700" height="400"><br>
 
-Autoscaler summary
+### Autoscaler summary
 
 | Autoscaler | What it changes | Typical use case | Docs / Notes |
 | ---------- | --------------- | ---------------- | ------------ |
@@ -42,7 +40,7 @@ Autoscaler summary
 - sudden - неожиданный
 - burst - взрыв
 
-A few clarifying (уточняющих) points (моментов)
+### A few clarifying (уточняющих) points (моментов)
 
 - HPA adjusts the number of Pod replicas for Deployments, ReplicaSets, and StatefulSets and supports built-in (CPU/memory), custom, and external metrics.
 - VPA adjusts container resource requests and/or limits to right-size Pods. VPA does not increase replica counts - use HPA for replica-based scale-out.

@@ -72,6 +72,6 @@ Think of a Deployment as a neighborhood plan (план микрорайона) a
 
 Prefer Services for stable access to an application, and prefer stateless pods for easy horizontal scaling. Use StatefulSets only when you require stable pod identities or persistent storage tied to individual pods.
 
-Important: Do not use pod hostnames for durable session affinity (привязка сессии/сеанса), unique user identity (идентификации уникальных пользователей), or persistent storage binding. Those requirements need Services, external storage, or StatefulSets to ensure stability across scaling and restarts.
+**Important**: Do not use pod hostnames for durable session affinity (привязка сессии/сеанса), unique user identity (идентификации уникальных пользователей), or persistent storage binding. Those requirements need Services, external storage, or StatefulSets to ensure stability across scaling and restarts.
 
 Understanding these behaviors is essential before introducing automated scaling (HPA), because an HPA changes replica counts dynamically based on metrics - the same considerations (соображения) about ephemeral hostnames and stateful behavior still apply.
