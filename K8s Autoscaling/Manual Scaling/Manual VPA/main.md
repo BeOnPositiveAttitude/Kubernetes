@@ -7,7 +7,7 @@ Environment overview:
 
 <img src="image.png" width="700" height="400"><br>
 
-Getting started
+### Getting started
 
 1. Apply the Deployment manifest to create (or update) the Flask application:
 
@@ -36,21 +36,21 @@ flask-web-app-5d9dbb9d44-spjmk         1/1     Running       0          65s
 flask-web-app-78689f449c-kq8xs         1/1     Terminating   0          3m13s
 ```
 
-Why Pods are recreated
+### Why Pods are recreated
 
 - Kubernetes treats (рассматривает, трактует) resource requests (CPU/memory) as immutable for a running Pod. To change those values, the Pod must be terminated and a new Pod created with the updated requests.
 - VPA can observe resource usage and either propose (предлагать) new requests or automatically apply them. When VPA applies a change, the Pod is evicted and re-scheduled with the new resource requests.
 
 VPA observes resource usage and can propose or apply new resource requests for Pods. When requests change, Pods are typically recreated (evicted and re-scheduled) so the new resource requests take effect.
 
-Quick summary of the lab
+### Quick summary of the lab
 
 - Deploy a single-replica Flask application using a Deployment.
 - Apply an updated Deployment (or accept a VPA recommendation) that increases the Pod's resource requests.
 - Kubernetes terminates the old Pod and brings up a new Pod with the larger resource allocation.
 - This illustrates how Vertical Pod Autoscaler helps automate Pod resizing and simplifies resource management.
 
-Steps & expected behavior
+### Steps & expected behavior
 
 | Step | Action | Expected result |
 | ---- | ------ | --------------- |
@@ -58,7 +58,7 @@ Steps & expected behavior
 | 2 | `kubectl get pods` | A new Pod enters `Running` while the old Pod moves to `Terminating` if requests changed |
 | 3 | Observe resource requests | New Pod shows the updated CPU/memory requests in `kubectl describe pod <pod-name>` |
 
-Useful commands
+### Useful commands
 
 - Check Deployment status:
 

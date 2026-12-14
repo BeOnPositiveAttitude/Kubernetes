@@ -27,7 +27,7 @@ This is exactly what the Horizontal Pod Autoscaler does for applications: it mon
 3. If multiple metrics are present, HPA chooses the maximum desired count produced by those metrics.
 4. It updates the workload's replica count while respecting (учитывая при этом) `minReplicas`, `maxReplicas`, stabilization windows, and scaling policies to avoid rapid (резких) fluctuations (колебаний).
 
-Practical tips:
+#### Practical tips:
 
 HPA requires access to metric APIs. For built-in resource metrics like CPU and memory, install a Metrics Server (or another compatible provider) in the cluster. For custom or external metrics, configure the corresponding metrics adapter/provider.
 
