@@ -8,7 +8,7 @@ At a high level the HPA:
 
 APM-система (Application Performance Monitoring) - это класс программных решений, предназначенных для отслеживания, анализа и оптимизации работы, скорости и доступности критически важных для бизнеса приложений.
 
-Primary HPA components
+### Primary HPA components
 
 - HPA resource definition: YAML manifest that designates (в котором указывается/определяется) the target workload, minimum/maximum replicas, and the metric targets.
 - Metrics API availability & collection sources: the Kubernetes metric API endpoints that the HPA controller queries.
@@ -16,68 +16,68 @@ Primary HPA components
 
 <img src="image.png" width="700" height="400"><br>
 
-HPA resource definition example (CPU utilization)
+#### HPA resource definition example (CPU utilization)
 
 - This HPA keeps average CPU utilization across pods at 50%, with a minimum of 2 replicas and a maximum of 10.
 
-```yaml
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: my-deployment-hpa
-  namespace: default
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: my-deployment
-  minReplicas: 2
-  maxReplicas: 10
-  metrics:
+  ```yaml
+  apiVersion: autoscaling/v2
+  kind: HorizontalPodAutoscaler
+  metadata:
+    name: my-deployment-hpa
+    namespace: default
+  spec:
+    scaleTargetRef:
+      apiVersion: apps/v1
+      kind: Deployment
+      name: my-deployment
+    minReplicas: 2
+    maxReplicas: 10
+    metrics:
     - type: Resource
       resource:
         name: cpu
         target:
           type: Utilization
           averageUtilization: 50
-```
+  ```
 
-How metrics flow into (поступают/вливаются в) HPA
+### How metrics flow into (поступают/вливаются в) HPA
 
 - HPA queries the Metrics APIs through the kube-apiserver.
 - Metrics may come from the built-in Metrics Server (resource metrics), from in-cluster sources exposed via a custom metrics adapter, or from external systems via an external metrics adapter.
 - Adapters translate or proxy metrics so the HPA controller sees them through Kubernetes-standard API groups.
 
-Resource metrics (native)
+### Resource metrics (native)
 
 - The Metrics Server exposes CPU and memory metrics under `metrics.k8s.io`. HPA reads these via the kube-apiserver and uses them for resource-based scaling.
 
 <img src="image-1.png" width="700" height="400"><br>
 
-Custom metrics (in-cluster application metrics)
+### Custom metrics (in-cluster application metrics)
 
 - Custom metrics are application-generated metrics exposed inside the cluster and surfaced to (поверхность, всплыть, передаются в) Kubernetes via `custom.metrics.k8s.io`.
 - A custom metrics adapter scrapes (соскребать, собирать) or fetches (получать) metrics from application endpoints, Prometheus, or other in-cluster sources and exposes them to the custom metrics API.
 - HPA can target (ориентироваться на, использовать) these metrics to scale (для масштабирования) based on (на основе) application-specific indicators such as requests per second, queue length, or active users.
 
-Example HPA using a pods-level custom metric `http_requests_per_second`:
+#### Example HPA using a pods-level custom metric `http_requests_per_second`:
 
 - This HPA targets an average of `100` requests per second across pods.
 
-```yaml
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: my-app-hpa
-  namespace: default
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: my-app
-  minReplicas: 2
-  maxReplicas: 10
-  metrics:
+  ```yaml
+  apiVersion: autoscaling/v2
+  kind: HorizontalPodAutoscaler
+  metadata:
+    name: my-app-hpa
+    namespace: default
+  spec:
+    scaleTargetRef:
+      apiVersion: apps/v1
+      kind: Deployment
+      name: my-app
+    minReplicas: 2
+    maxReplicas: 10
+    metrics:
     - type: Pods
       pods:
         metric:
@@ -85,34 +85,34 @@ spec:
         target:
           type: AverageValue
           averageValue: "100"
-```
+  ```
 
 <img src="image-2.png" width="700" height="400"><br>
 
-External metrics (outside the cluster)
+### External metrics (outside the cluster)
 
 - External metrics originate outside (поступают/происходят извне) the Kubernetes cluster (cloud provider metrics, external APMs like New Relic, Datadog, Dynatrace).
 - An external metrics adapter runs in-cluster and bridges those external sources into `external.metrics.k8s.io`.
 - HPA queries these metrics through the kube-apiserver to make scaling decisions.
 
-Example HPA using an external metric `newrelic.app.response_time`:
+#### Example HPA using an external metric `newrelic.app.response_time`:
 
 - If the external metric value exceeds `500`, the HPA will factor (учтёт) that into scaling behavior.
 
-```yaml
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: my-app-hpa
-  namespace: default
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: my-app
-  minReplicas: 2
-  maxReplicas: 10
-  metrics:
+  ```yaml
+  apiVersion: autoscaling/v2
+  kind: HorizontalPodAutoscaler
+  metadata:
+    name: my-app-hpa
+    namespace: default
+  spec:
+    scaleTargetRef:
+      apiVersion: apps/v1
+      kind: Deployment
+      name: my-app
+    minReplicas: 2
+    maxReplicas: 10
+    metrics:
     - type: External
       external:
         metric:
@@ -120,11 +120,11 @@ spec:
         target:
           type: Value
           value: "500"
-```
+  ```
 
 <img src="image-3.png" width="700" height="400"><br>
 
-Metrics API overview
+### Metrics API overview
 
 - `metrics.k8s.io` - resource metrics (CPU, memory) from Metrics Server.
 - `custom.metrics.k8s.io` - application-generated metrics exposed via a custom metrics adapter.
@@ -138,14 +138,14 @@ Metrics API overview
 
 <img src="image-4.png" width="700" height="400"><br>
 
-Adapters and common implementations
+### Adapters and common implementations
 
-- Prometheus Adapter: exposes Prometheus metrics as `custom.metrics.k8s.io` - common for Prometheus-based stacks.
-- Cloud/Third-party adapters: Datadog, New Relic, and other providers supply (поставляют) external metric adapters to surface APM data into Kubernetes.
+- **Prometheus Adapter**: exposes Prometheus metrics as `custom.metrics.k8s.io` - common for Prometheus-based stacks.
+- **Cloud/Third-party adapters**: Datadog, New Relic, and other providers supply (поставляют) external metric adapters to surface APM data into Kubernetes.
 
 Make sure a Metrics Server (or equivalent) and the required metric adapters are installed and functioning. Without them, HPA cannot retrieve (забрать, извлекать) the metrics it needs to make scaling decisions.
 
-HPA control loop and operation flow
+### HPA control loop and operation flow
 
 - The HPA controller runs a periodic control loop (sync period configurable via controller manager flags). Each iteration:
   1. Retrieves metrics from the Metrics APIs.
@@ -155,11 +155,11 @@ HPA control loop and operation flow
 
 <img src="image-5.png" width="700" height="400"><br>
 
-Additional considerations and best practices
+### Additional considerations and best practices
 
-- Deploying Metrics Server: Some distributions omit (не включают, пропускают) it by default. Confirm `metrics-server` is running and reachable.
-- Scaling policy tuning: Use multiple metrics and configure scale-up/scale-down policies and stabilization windows to prevent oscillation (колебания).
-- Aggressiveness (агрессивность): Determine how aggressive scaling should be based on your cost, latency and SLA (Service Level Agreement) requirements.
-- Testing and observability: Validate HPA behavior with load tests and monitor HPA events (`kubectl describe hpa <name>`) and adapter logs.
+- **Deploying Metrics Server**: Some distributions omit (не включают, пропускают) it by default. Confirm `metrics-server` is running and reachable.
+- **Scaling policy tuning**: Use multiple metrics and configure scale-up/scale-down policies and stabilization windows to prevent oscillation (колебания).
+- **Aggressiveness (агрессивность)**: Determine how aggressive scaling should be based on your cost, latency and SLA (Service Level Agreement) requirements.
+- **Testing and observability**: Validate HPA behavior with load tests and monitor HPA events (`kubectl describe hpa <name>`) and adapter logs.
 
 <img src="image-6.png" width="700" height="400"><br>
