@@ -138,6 +138,8 @@ APM-система (Application Performance Monitoring) - это класс пр
 
 <img src="image-4.png" width="700" height="400"><br>
 
+<img src="image-7.png" width="800" height="400"><br>
+
 ### Adapters and common implementations
 
 - **Prometheus Adapter**: exposes Prometheus metrics as `custom.metrics.k8s.io` - common for Prometheus-based stacks.
