@@ -10,7 +10,7 @@ This lesson explains how to use custom metrics with the Kubernetes Horizontal Po
 
 <img src="image-1.png" width="700" height="400"><br>
 
-#### How custom metrics reach the HPA (the relay - эстафета, передача)
+### How custom metrics reach the HPA (the relay - эстафета, передача)
 
 Custom metrics require a small pipeline (конвейер) inside the cluster. Think of this as a relay (эстафета) with four main runners (бегунами):
 
@@ -18,6 +18,8 @@ Custom metrics require a small pipeline (конвейер) inside the cluster. T
 2. Metrics collection - a monitoring system scrapes or receives those metrics (for example, Prometheus server).
 3. Metrics adapter - translates the monitoring system's metrics into the Kubernetes Metrics API (exposes `custom.metrics.k8s.io` or `external.metrics.k8s.io`).
 4. HPA - queries the Kubernetes API to read those metrics and scales Deployments/ReplicaSets accordingly.
+
+<img src="image-3.png" width="800" height="400"><br>
 
 #### Table: Components and responsibilities
 
@@ -36,11 +38,11 @@ Kubernetes' built-in Metrics Server only provides resource metrics (`metrics.k8s
 
 ### Practical considerations when using custom metrics
 
-- Metrics server limitation: The default `metrics-server` serves only resource metrics. Install a monitoring stack (e.g., Prometheus) for application metrics.
-- Adapter configuration: Install an adapter that implements the Custom/External Metrics APIs and map monitoring metrics to API resources. Configure metric names, namespaces, and RBAC carefully.
-- Monitoring instrumenting: Make sure application agents, exporters, or client libraries expose metrics in a scrapeable/receivable format.
-- Latency and staleness (застой, несвежесть): Monitor scrape intervals, adapter refresh rates, and HPA stabilization windows to avoid scaling on stale (устаревшими) or bursty (взрывной, неравномерный) data.
-- Naming consistency (согласованность): Use consistent  metric names and labels between application code, monitoring system, and adapter rules.
+- **Metrics server limitation**: The default `metrics-server` serves only resource metrics. Install a monitoring stack (e.g., Prometheus) for application metrics.
+- **Adapter configuration**: Install an adapter that implements the Custom/External Metrics APIs and map monitoring metrics to API resources. Configure metric names, namespaces, and RBAC carefully.
+- **Monitoring instrumenting**: Make sure application agents, exporters, or client libraries expose metrics in a scrapeable/receivable format.
+- **Latency and staleness (застой, несвежесть)**: Monitor scrape intervals, adapter refresh rates, and HPA stabilization windows to avoid scaling on stale (устаревшими) or bursty (взрывной, неравномерный) data.
+- **Naming consistency (согласованность)**: Use consistent  metric names and labels between application code, monitoring system, and adapter rules.
 
 ### API surface (поверхность, интерфейс) and metric types
 
@@ -67,32 +69,32 @@ spec:
   minReplicas: 1
   maxReplicas: 10
   metrics:
-    - type: Pods
-      pods:
-        metric:
-          name: requests_per_second
-        target:
-          type: AverageValue
-          averageValue: "10"
+  - type: Pods
+    pods:
+      metric:
+        name: requests_per_second
+      target:
+        type: AverageValue
+        averageValue: "10"
 ```
 
-Verify that the adapter exposes metrics
+#### Verify that the adapter exposes metrics
 
 - Query the custom metrics API (example):
 
-```bash
-$ kubectl get --raw "/apis/custom.metrics.k8s.io/v1beta1/"
-```
+  ```bash
+  $ kubectl get --raw "/apis/custom.metrics.k8s.io/v1beta1/"
+  ```
 
 - Check the adapter's diagnostics or metrics endpoint (adapter-specific).
 
 ### Notes and best practices
 
-- Consistent naming: Keep metric names and labels aligned across application, collector, and adapter configuration.
-- Validate exposure: Use `kubectl get --raw` to confirm the metric is available under the expected API path.
-- Monitor pipeline latency: Scrape intervals and adapter refresh frequencies affect scaling reaction time.
-- Stabilize scaling: Use HPA stabilization windows and threshold tuning (настройку пороговых значений) to reduce flapping (колебания, взмахивания) from transient (временных) spikes (пиков).
-- RBAC and security: Ensure the adapter has proper permissions to expose metrics and that the HPA can query them.
+- **Consistent naming**: Keep metric names and labels aligned across application, collector, and adapter configuration.
+- **Validate exposure**: Use `kubectl get --raw` to confirm the metric is available under the expected API path.
+- **Monitor pipeline latency**: Scrape intervals and adapter refresh frequencies affect scaling reaction time.
+- **Stabilize scaling**: Use HPA stabilization windows and threshold tuning (настройку пороговых значений) to reduce flapping (колебания, взмахивания) from transient (временных) spikes (пиков).
+- **RBAC and security**: Ensure the adapter has proper permissions to expose metrics and that the HPA can query them.
 
 ### Summary
 
