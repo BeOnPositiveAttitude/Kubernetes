@@ -10,7 +10,7 @@ External metrics differ from native resource metrics (CPU/memory) and applicatio
 - Make proactive scaling decisions from signals that don't exist inside pod metrics (for example, queue backlog (накопившиеся в очереди задачи) or external request rate).
 - Integrate infrastructure- or business-level signals (billing events, backlog thresholds, SaaS metrics) into Kubernetes autoscaling.
 
-Common examples:
+#### Common examples:
 
 - A cloud-based message queue backlog drives additional consumers.
 - An external load balancer's observed request rate determines replica count.
@@ -21,12 +21,14 @@ Common examples:
 
 External metrics rely on a small set of components working together:
 
-- External metric source: the cloud provider, message queue, or third-party service exposing the metric.
-- Collection/monitoring system: gathers metrics from the external source (examples: Prometheus, cloud monitoring like Cloud Monitoring / CloudWatch).
-- Metrics adapter: translates collected metrics into the Kubernetes External Metrics API so the HPA can query them.
-- HPA: requests metrics via the Kubernetes API and uses the returned values to scale workloads.
+- **External metric source**: the cloud provider, message queue, or third-party service exposing the metric.
+- **Collection/monitoring system**: gathers metrics from the external source (examples: Prometheus, cloud monitoring like Cloud Monitoring / CloudWatch).
+- **Metrics adapter**: translates collected metrics into the Kubernetes External Metrics API so the HPA can query them.
+- **HPA**: requests metrics via the Kubernetes API and uses the returned values to scale workloads.
 
 Think: the monitoring system is the scout (разведчик) that fetches (собирает) values, and the adapter is the translator exposing them to Kubernetes.
+
+<img src="image-3.png" width="800" height="400"><br>
 
 ### Components summary
 
@@ -70,16 +72,16 @@ spec:
   minReplicas: 1
   maxReplicas: 10
   metrics:
-    - type: External
-      external:
-        metric:
-          name: queue_messages_ready
-          selector:
-            matchLabels:
-              queue: orders
-        target:
-          type: Value
-          value: "100"
+  - type: External
+    external:
+      metric:
+        name: queue_messages_ready
+        selector:
+          matchLabels:
+            queue: orders
+      target:
+        type: Value
+        value: "100"
 ```
 
 ### Testing and observability checklist
